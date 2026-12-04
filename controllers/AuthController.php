@@ -15,6 +15,8 @@ class AuthController
         }
 
         $error = '';
+        $message = (string) ($_SESSION['store_message'] ?? '');
+        unset($_SESSION['store_message']);
         $email = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {

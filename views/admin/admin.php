@@ -30,7 +30,7 @@ foreach ($products as $product) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $escape($title) ?> | MạnhDuyAuto06</title>
+    <title><?= $escape($title) ?> | MạnhDuy Fashion</title>
     <style>
         * {
             box-sizing: border-box;
@@ -523,7 +523,7 @@ foreach ($products as $product) {
 <body>
     <div class="admin-shell">
         <aside class="sidebar">
-            <a class="brand" href="index.php?act=admin">◆ MạnhDuy Admin</a>
+            <a class="brand" href="index.php?act=admin">◆ MạnhDuy Fashion Admin</a>
             <div class="profile">
                 <span class="avatar">A</span>
                 <span class="profile-name"><?= $escape($_SESSION['user']['name'] ?? 'Admin') ?></span>
@@ -533,14 +533,14 @@ foreach ($products as $product) {
             <a class="side-link" href="#overview">▦ &nbsp; Dashboard</a>
             <p class="side-label">Quản lý</p>
             <a class="side-link" href="#products">▣ &nbsp; Sản phẩm</a>
-            <a class="side-link" href="#product-form">＋ &nbsp; Thêm sản phẩm</a>
             <button class="side-label category-toggle" type="button" aria-expanded="true" aria-controls="category-menu">
                 <span>Danh mục</span>
                 <span class="category-chevron" aria-hidden="true">▼</span>
             </button>
             <div id="category-menu">
                 <a class="side-link" href="#category-form">＋ &nbsp; Thêm danh mục</a>
-                <button class="category-filter active" type="button" data-category="all" aria-pressed="true">Tất cả</button>
+                <button class="category-filter active" type="button" data-category="all" aria-pressed="true">Tất
+                    cả</button>
                 <?php foreach ($categories as $category): ?>
                     <button class="category-filter" type="button" data-category="<?= (int) $category['id'] ?>"
                         aria-pressed="false"><?= $escape($category['name']) ?></button>
@@ -613,7 +613,8 @@ foreach ($products as $product) {
                                 value="<?= $escape($editingCategory ? $editingCategory['name'] : $categoryName) ?>">
                         </div>
                         <div class="form-actions">
-                            <button class="button" type="submit"><?= $editingCategory ? 'Lưu thay đổi' : 'Thêm danh mục' ?></button>
+                            <button class="button"
+                                type="submit"><?= $editingCategory ? 'Lưu thay đổi' : 'Thêm danh mục' ?></button>
                             <?php if ($editingCategory): ?>
                                 <a class="button secondary" href="index.php?act=admin">Hủy</a>
                             <?php endif; ?>
@@ -621,14 +622,13 @@ foreach ($products as $product) {
                     </form>
                 </details>
 
-                <details class="panel form-panel" id="product-form" <?= $editingProduct || $error !== '' ? 'open' : '' ?>>
-                    <summary><?= $editingProduct ? 'Chỉnh sửa sản phẩm' : '＋ Thêm sản phẩm' ?></summary>
+                <?php if ($editingProduct): ?>
+                    <details class="panel form-panel" id="product-form" open>
+                    <summary>Chỉnh sửa sản phẩm</summary>
                     <form class="product-form" method="post" action="index.php?act=admin-save"
                         enctype="multipart/form-data">
                         <input type="hidden" name="csrf_token" value="<?= $escape(csrfToken()) ?>">
-                        <?php if ($editingProduct): ?>
-                            <input type="hidden" name="id" value="<?= (int) $editingProduct['id'] ?>">
-                        <?php endif; ?>
+                        <input type="hidden" name="id" value="<?= (int) $editingProduct['id'] ?>">
 
                         <div class="field">
                             <label for="name">Tên sản phẩm</label>
@@ -671,14 +671,12 @@ foreach ($products as $product) {
                                 maxlength="500"><?= $escape($formProduct['description'] ?? '') ?></textarea>
                         </div>
                         <div class="form-actions">
-                            <button class="button"
-                                type="submit"><?= $editingProduct ? 'Lưu thay đổi' : 'Thêm sản phẩm' ?></button>
-                            <?php if ($editingProduct): ?>
-                                <a class="button secondary" href="index.php?act=admin">Hủy</a>
-                            <?php endif; ?>
+                            <button class="button" type="submit">Lưu thay đổi</button>
+                            <a class="button secondary" href="index.php?act=admin">Hủy</a>
                         </div>
                     </form>
-                </details>
+                    </details>
+                <?php endif; ?>
 
                 <div class="dashboard-grid">
                     <section class="panel" id="products">

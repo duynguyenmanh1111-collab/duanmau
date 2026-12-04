@@ -30,6 +30,12 @@ $act = $_GET['act'] ?? '/';
 match ($act) {
     // Trang chủ
     '/'=>(new ProductController())->Home(),
+    'product'=>(new ProductController())->detail(),
+    'cart'=>(new ProductController())->cart(),
+    'cart-add'=>(new ProductController())->addToCart(),
+    'cart-update'=>(new ProductController())->updateCart(),
+    'cart-remove'=>(new ProductController())->removeFromCart(),
+    'comment'=>(new ProductController())->comment(),
     'login'=>(new AuthController())->login(),
     'register'=>(new AuthController())->register(),
     'logout'=>(new AuthController())->logout(),

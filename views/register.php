@@ -7,7 +7,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $escape($title) ?> | MạnhDuyAuto06</title>
+    <title><?= $escape($title) ?> | MạnhDuy Fashion</title>
     <style>
         * {
             box-sizing: border-box;

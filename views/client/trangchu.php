@@ -7,7 +7,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $escape($title) ?> | MạnhDuyAuto06</title>
+    <title><?= $escape($title) ?> | MạnhDuy Fashion</title>
     <style>
         * {
             box-sizing: border-box;
@@ -80,6 +80,70 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
         .account-button.primary {
             color: #fff;
             background: #176b48;
+        }
+
+        .product-actions {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .product-actions > a,
+        .product-actions summary,
+        .product-actions > button {
+            flex: 1;
+            text-align: center;
+        }
+
+        .product-actions > a {
+            display: block;
+            text-decoration: none;
+        }
+
+        .add-cart {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .add-cart summary {
+            display: block;
+            list-style: none;
+        }
+
+        .add-cart summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .add-cart-form {
+            margin-top: 8px;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 5px;
+            background: #f8fafc;
+        }
+
+        .add-cart-form label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .add-cart-form input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .add-cart-form button {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .account-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
         }
 
         main {
@@ -276,10 +340,13 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <body>
     <header>
         <div class="container header-inner">
-            <a class="brand" href="#home">MạnhDuyAuto06</a>
+            <a class="brand" href="#home">MạnhDuy Fashion</a>
             <nav aria-label="Điều hướng">
                 <a href="#home">Trang chủ</a>
                 <a href="#products">Sản phẩm</a>
+                <?php if ((int) ($_SESSION['user']['role'] ?? 0) !== 1): ?>
+                    <a href="index.php?act=cart">Giỏ hàng<?= $cartCount > 0 ? ' (' . $cartCount . ')' : '' ?></a>
+                <?php endif; ?>
                 <?php if ((int) ($_SESSION['user']['role'] ?? 0) === 1): ?>
                     <a href="index.php?act=admin">Quản trị</a>
                 <?php endif; ?>
@@ -301,20 +368,20 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 
     <main class="container" id="home">
         <section class="intro">
-            <h1>Danh sách xe</h1>
-            <p>Chọn mẫu xe phù hợp với nhu cầu của bạn.</p>
+            <h1>Bộ sưu tập quần áo</h1>
+            <p>Chọn sản phẩm thời trang phù hợp với phong cách của bạn.</p>
         </section>
 
         <section id="products" aria-label="Sản phẩm">
             <div class="tools">
-                <div class="filters" aria-label="Lọc theo hãng xe">
+                <div class="filters" aria-label="Lọc theo danh mục">
                     <button class="filter active" type="button" data-category="all" aria-pressed="true">Tất cả</button>
                     <?php foreach ($categories as $category): ?>
                         <button class="filter" type="button" data-category="<?= $escape($category['id']) ?>"
                             aria-pressed="false"><?= $escape($category['name']) ?></button>
                     <?php endforeach; ?>
                 </div>
-                <input class="search" id="product-search" type="search" placeholder="Tìm tên xe..."
+                <input class="search" id="product-search" type="search" placeholder="Tìm tên sản phẩm..."
                     aria-label="Tìm sản phẩm">
             </div>
 
@@ -340,7 +407,9 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                         </div>
                         <div class="product-info">
                             <span class="category"><?= $escape($product['category_name'] ?? 'Khác') ?></span>
-                            <h2><?= $escape($product['name']) ?></h2>
+                            <h2><a href="index.php?act=product&amp;id=<?= (int) $product['id'] ?>">
+                                <?= $escape($product['name']) ?>
+                            </a></h2>
                             <p class="description">
                                 <?= $escape($description !== '' ? $description : 'Liên hệ để biết thêm thông tin.') ?>
                             </p>
@@ -349,6 +418,26 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                                 <span class="stock">
                                     <?= (int) $product['quantity'] > 0 ? 'Còn hàng' : 'Tạm hết hàng' ?>
                                 </span>
+                            </div>
+                            <div class="product-actions">
+                                <a class="account-button"
+                                    href="index.php?act=product&amp;id=<?= (int) $product['id'] ?>">Chi tiết</a>
+                                <?php if ((int) ($_SESSION['user']['role'] ?? 0) !== 1 && (int) $product['quantity'] > 0): ?>
+                                    <details class="add-cart">
+                                        <summary class="account-button primary">Thêm vào giỏ hàng</summary>
+                                        <form class="add-cart-form" method="post" action="index.php?act=cart-add">
+                                            <input type="hidden" name="csrf_token" value="<?= $escape(csrfToken()) ?>">
+                                            <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                                            <label for="quantity-<?= (int) $product['id'] ?>">Chọn số lượng</label>
+                                            <input id="quantity-<?= (int) $product['id'] ?>" name="quantity"
+                                                type="number" min="1" max="<?= (int) $product['quantity'] ?>"
+                                                value="1" required>
+                                            <button class="account-button primary" type="submit">Xác nhận</button>
+                                        </form>
+                                    </details>
+                                <?php elseif ((int) ($_SESSION['user']['role'] ?? 0) !== 1): ?>
+                                    <button class="account-button" type="button" disabled>Hết hàng</button>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </article>
@@ -361,7 +450,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     </main>
 
     <footer>
-        <div class="container">© <?= date('Y') ?> MạnhDuyAuto06</div>
+        <div class="container">© <?= date('Y') ?> MạnhDuy Fashion</div>
         <div class="container">Địa chỉ: Đường Mỹ Đình, phường Từ Liêm, TP Hà Nội</div>
         <div class="container">Hotline: 0367104330</div>
     </footer>

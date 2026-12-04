@@ -38,6 +38,12 @@ Tài khoản đăng ký mới mặc định là người dùng thường. Để 
 UPDATE users SET role = 1 WHERE email = 'admin@example.com';
 ```
 
-Sau đó đăng xuất rồi đăng nhập lại để áp dụng quyền mới. Tài khoản admin có thể vào `index.php?act=admin` để thêm danh mục, thêm, sửa và xóa sản phẩm; các thao tác thay đổi dữ liệu chỉ được chấp nhận bằng POST có CSRF token hợp lệ.
+Sau đó đăng xuất rồi đăng nhập lại để áp dụng quyền mới. Tài khoản admin có thể vào `index.php?act=admin` để thêm, sửa, xóa danh mục và sửa, xóa sản phẩm quần áo; sản phẩm mới không được tạo từ trang quản trị. Các thao tác thay đổi dữ liệu chỉ được chấp nhận bằng POST có CSRF token hợp lệ.
+
+### Chi tiết sản phẩm, giỏ hàng và bình luận
+
+Trang chủ có liên kết đến trang chi tiết từng sản phẩm. Người dùng đăng nhập có thể thêm sản phẩm vào giỏ hàng, cập nhật số lượng hoặc xóa sản phẩm; giỏ hàng được lưu theo tài khoản. Người dùng đăng nhập cũng có thể gửi bình luận tại trang chi tiết sản phẩm. Thanh toán chưa được tích hợp.
+
+Trước khi dùng các chức năng này, chạy nội dung `migrations/20261204_create_cart_and_product_comments.sql` trên database `duanmau` bằng phpMyAdmin để tạo bảng giỏ hàng và bình luận.
 
 Trước khi lưu sản phẩm có giá lớn hơn 2.147.483.647 ₫, chạy nội dung `migrations/20261118_expand_product_price.sql` trên database `duanmau` bằng phpMyAdmin để đổi cột giá sang kiểu số thập phân.

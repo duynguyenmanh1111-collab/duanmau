@@ -49,19 +49,15 @@ class AdminController
             return;
         }
 
-        $id = null;
-        $isUpdate = array_key_exists('id', $_POST);
-        if ($isUpdate) {
-            $idValue = $_POST['id'];
-            $id = is_string($idValue) ? filter_var($idValue, FILTER_VALIDATE_INT) : false;
-            if ($id === false || $id < 1) {
-                http_response_code(400);
-                echo 'Mã sản phẩm không hợp lệ.';
-                return;
-            }
+        $idValue = $_POST['id'] ?? null;
+        $id = is_string($idValue) ? filter_var($idValue, FILTER_VALIDATE_INT) : false;
+        if ($id === false || $id < 1) {
+            http_response_code(400);
+            echo 'Mã sản phẩm không hợp lệ.';
+            return;
         }
-        $existingProduct = $isUpdate ? $this->productModel->findProduct($id) : false;
-        if ($isUpdate && $existingProduct === false) {
+        $existingProduct = $this->productModel->findProduct($id);
+        if ($existingProduct === false) {
             http_response_code(404);
             $this->renderIndex('Không tìm thấy sản phẩm cần cập nhật.', [], null);
             return;
@@ -113,26 +109,15 @@ class AdminController
             ?? (!empty($_POST['remove_image']) ? '' : (string) ($existingProduct['image'] ?? ''));
 
         try {
-            if ($isUpdate) {
-                $this->productModel->updateProduct(
-                    $id,
-                    $name,
-                    (float) $price,
-                    $quantity,
-                    $categoryId,
-                    $image,
-                    trim($formData['description'])
-                );
-            } else {
-                $this->productModel->createProduct(
-                    $name,
-                    (float) $price,
-                    $quantity,
-                    $categoryId,
-                    $image ?? '',
-                    trim($formData['description'])
-                );
-            }
+            $this->productModel->updateProduct(
+                $id,
+                $name,
+                (float) $price,
+                $quantity,
+                $categoryId,
+                $image,
+                trim($formData['description'])
+            );
         } catch (Throwable $exception) {
             if ($newImage !== null) {
                 $this->deleteProductImage($newImage);
@@ -140,15 +125,13 @@ class AdminController
             throw $exception;
         }
 
-        if ($isUpdate && $newImage !== null && !empty($existingProduct['image'])) {
+        if ($newImage !== null && !empty($existingProduct['image'])) {
             $this->deleteProductImage((string) $existingProduct['image']);
-        } elseif ($isUpdate && !empty($_POST['remove_image']) && !empty($existingProduct['image'])) {
+        } elseif (!empty($_POST['remove_image']) && !empty($existingProduct['image'])) {
             $this->deleteProductImage((string) $existingProduct['image']);
         }
 
-        $_SESSION['admin_message'] = $isUpdate
-            ? 'Đã cập nhật sản phẩm.'
-            : 'Đã thêm sản phẩm.';
+        $_SESSION['admin_message'] = 'Đã cập nhật sản phẩm.';
         $this->redirectToAdmin();
     }
 
@@ -314,7 +297,7 @@ class AdminController
         string $categoryName = '',
         array|false|null $editingCategory = null
     ): void {
-        $title = 'Quản trị sản phẩm';
+        $title = 'Quản trị cửa hàng quần áo';
         $products = $this->productModel->getAllProduct();
         $categories = $this->productModel->getAllCategories();
         require __DIR__ . '/../views/admin/admin.php';

@@ -6,7 +6,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $escape($title) ?> | MạnhDuyAuto06</title>
+    <title><?= $escape($title) ?> | MạnhDuy Fashion</title>
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; padding: 32px 16px; color: #222; background: #f6f7f8; font: 16px Arial, sans-serif; }
@@ -25,6 +25,9 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     <main class="form-card">
         <h1>Đăng nhập</h1>
         <p class="hint">Đăng nhập vào tài khoản của bạn.</p>
+        <?php if ($message !== ''): ?>
+            <p class="error" role="status"><?= $escape($message) ?></p>
+        <?php endif; ?>
         <?php if ($error !== ''): ?>
             <p class="error" role="alert"><?= $escape($error) ?></p>
         <?php endif; ?>
