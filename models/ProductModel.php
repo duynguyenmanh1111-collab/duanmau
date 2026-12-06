@@ -60,7 +60,7 @@ class ProductModel
         ]);
     }
 
-    public function getCartItems(int $userId): array
+    public function getCartItems(int $userId)
     {
         $statement = $this->conn->prepare(
             'SELECT ci.product_id, ci.quantity AS cart_quantity, p.name, p.price, p.quantity AS stock,
@@ -76,7 +76,7 @@ class ProductModel
         return $statement->fetchAll();
     }
 
-    public function getCartCount(int $userId): int
+    public function getCartCount(int $userId)
     {
         $statement = $this->conn->prepare(
             'SELECT COALESCE(SUM(quantity), 0) FROM cart_items WHERE user_id = :user_id'
@@ -86,53 +86,40 @@ class ProductModel
         return (int) $statement->fetchColumn();
     }
 
-    public function addCartItem(int $userId, int $productId, int $quantity): bool
+    public function addCartItem(int $userId, int $productId, int $quantity)
     {
-        $this->conn->beginTransaction();
-        try {
-            $productStatement = $this->conn->prepare(
-                'SELECT quantity FROM products WHERE id = :id FOR UPDATE'
-            );
-            $productStatement->execute(['id' => $productId]);
-            $stock = $productStatement->fetchColumn();
-            if ($stock === false || $quantity < 1) {
-                $this->conn->rollBack();
-                return false;
-            }
-
-            $cartStatement = $this->conn->prepare(
-                'SELECT quantity FROM cart_items WHERE user_id = :user_id AND product_id = :product_id'
-            );
-            $cartStatement->execute(['user_id' => $userId, 'product_id' => $productId]);
-            $currentQuantity = (int) ($cartStatement->fetchColumn() ?: 0);
-            $newQuantity = $currentQuantity + $quantity;
-            if ($newQuantity > (int) $stock) {
-                $this->conn->rollBack();
-                return false;
-            }
-
-            $saveStatement = $this->conn->prepare(
-                'INSERT INTO cart_items (user_id, product_id, quantity)
-                VALUES (:user_id, :product_id, :quantity)
-                ON DUPLICATE KEY UPDATE quantity = VALUES(quantity)'
-            );
-            $saveStatement->execute([
-                'user_id' => $userId,
-                'product_id' => $productId,
-                'quantity' => $newQuantity,
-            ]);
-            $this->conn->commit();
-
-            return true;
-        } catch (Throwable $exception) {
-            if ($this->conn->inTransaction()) {
-                $this->conn->rollBack();
-            }
-            throw $exception;
+        $sql = 'SELECT quantity FROM products WHERE id = :id';
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute(['id' => $productId]);
+        $stock = $stmt->fetchColumn();
+        if ($stock === false || $quantity < 1) {
+            return false;
         }
+
+        $sql = 'SELECT quantity FROM cart_items
+                WHERE user_id = :user_id AND product_id = :product_id';
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute(['user_id' => $userId, 'product_id' => $productId]);
+        $oldQuantity = (int) $stmt->fetchColumn();
+
+        $newQuantity = $oldQuantity + $quantity;
+        if ($newQuantity > (int) $stock) {
+            return false;
+        }
+
+        $sql = 'INSERT INTO cart_items (user_id, product_id, quantity)
+                VALUES (:user_id, :product_id, :quantity)
+                ON DUPLICATE KEY UPDATE quantity = VALUES(quantity)';
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([
+            'user_id' => $userId,
+            'product_id' => $productId,
+            'quantity' => $newQuantity,
+        ]);
+        return true;
     }
 
-    public function updateCartItem(int $userId, int $productId, int $quantity): bool
+    public function updateCartItem(int $userId, int $productId, int $quantity)
     {
         if ($quantity < 1) {
             return false;
@@ -142,8 +129,7 @@ class ProductModel
             'SELECT p.quantity AS stock
             FROM cart_items AS ci
             INNER JOIN products AS p ON p.id = ci.product_id
-            WHERE ci.user_id = :user_id AND ci.product_id = :product_id
-            FOR UPDATE'
+            WHERE ci.user_id = :user_id AND ci.product_id = :product_id'
         );
         $statement->execute(['user_id' => $userId, 'product_id' => $productId]);
         $stock = $statement->fetchColumn();
@@ -164,7 +150,7 @@ class ProductModel
         return true;
     }
 
-    public function removeCartItem(int $userId, int $productId): void
+    public function removeCartItem(int $userId, int $productId)
     {
         $statement = $this->conn->prepare(
             'DELETE FROM cart_items WHERE user_id = :user_id AND product_id = :product_id'

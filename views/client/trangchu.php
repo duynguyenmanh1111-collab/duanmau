@@ -89,14 +89,14 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             margin-top: 12px;
         }
 
-        .product-actions > a,
+        .product-actions>a,
         .product-actions summary,
-        .product-actions > button {
+        .product-actions>button {
             flex: 1;
             text-align: center;
         }
 
-        .product-actions > a {
+        .product-actions>a {
             display: block;
             text-decoration: none;
         }
@@ -164,6 +164,70 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             color: #666;
         }
 
+        .banner {
+            position: relative;
+            margin-bottom: 28px;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .banner-slide[hidden] {
+            display: none;
+        }
+
+        .banner img {
+            display: block;
+            width: 100%;
+            height: 340px;
+            object-fit: contain;
+            background: #f3eee8;
+        }
+
+        .banner-button {
+            position: absolute;
+            top: 50%;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 50%;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+
+        .banner-previous {
+            left: 12px;
+        }
+
+        .banner-next {
+            right: 12px;
+        }
+
+        .banner-dots {
+            position: absolute;
+            right: 0;
+            bottom: 12px;
+            left: 0;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .banner-dot {
+            width: 10px;
+            height: 10px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: #aaa;
+            cursor: pointer;
+        }
+
+        .banner-dot.active {
+            background: #176b48;
+        }
+
         .tools {
             display: flex;
             justify-content: space-between;
@@ -216,6 +280,13 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             border: 1px solid #e5e7eb;
             border-radius: 7px;
             background: #fff;
+            transition: 0.3s;
+        }
+
+        .product:hover {
+            border-color: #176b48;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-5px);
         }
 
         .product-image {
@@ -227,6 +298,11 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             width: 100%;
             height: 100%;
             object-fit: cover;
+            transition: 0.3s;
+        }
+
+        .product:hover .product-image img {
+            transform: scale(1.05);
         }
 
         .no-image {
@@ -290,13 +366,17 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 
         footer {
             padding: 18px 0;
-            color: #666;
-            background: #fff;
+            color: #000000;
+            background: #ffffff;
             text-align: center;
             font-size: 13px;
         }
 
         @media (max-width: 760px) {
+            .banner img {
+                height: 220px;
+            }
+
             .products {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -367,6 +447,21 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     </header>
 
     <main class="container" id="home">
+        <section class="banner" aria-label="Banner cửa hàng">
+            <div class="banner-slide">
+                <img src="uploads/imgproduct/banner.webp" alt="Bộ sưu tập thời trang nữ">
+            </div>
+            <div class="banner-slide" hidden>
+                <img src="uploads/imgproduct/banner2.webp" alt="Bộ sưu tập thời trang nam">
+            </div>
+            <button class="banner-button banner-previous" type="button" aria-label="Banner trước">‹</button>
+            <button class="banner-button banner-next" type="button" aria-label="Banner tiếp theo">›</button>
+            <div class="banner-dots">
+                <button class="banner-dot active" type="button" aria-label="Hiện banner 1"></button>
+                <button class="banner-dot" type="button" aria-label="Hiện banner 2"></button>
+            </div>
+        </section>
+
         <section class="intro">
             <h1>Bộ sưu tập quần áo</h1>
             <p>Chọn sản phẩm thời trang phù hợp với phong cách của bạn.</p>
@@ -408,8 +503,8 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                         <div class="product-info">
                             <span class="category"><?= $escape($product['category_name'] ?? 'Khác') ?></span>
                             <h2><a href="index.php?act=product&amp;id=<?= (int) $product['id'] ?>">
-                                <?= $escape($product['name']) ?>
-                            </a></h2>
+                                    <?= $escape($product['name']) ?>
+                                </a></h2>
                             <p class="description">
                                 <?= $escape($description !== '' ? $description : 'Liên hệ để biết thêm thông tin.') ?>
                             </p>
@@ -429,9 +524,8 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                                             <input type="hidden" name="csrf_token" value="<?= $escape(csrfToken()) ?>">
                                             <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
                                             <label for="quantity-<?= (int) $product['id'] ?>">Chọn số lượng</label>
-                                            <input id="quantity-<?= (int) $product['id'] ?>" name="quantity"
-                                                type="number" min="1" max="<?= (int) $product['quantity'] ?>"
-                                                value="1" required>
+                                            <input id="quantity-<?= (int) $product['id'] ?>" name="quantity" type="number"
+                                                min="1" max="<?= (int) $product['quantity'] ?>" value="1" required>
                                             <button class="account-button primary" type="submit">Xác nhận</button>
                                         </form>
                                     </details>
@@ -456,6 +550,29 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     </footer>
 
     <script>
+        const bannerSlides = [...document.querySelectorAll('.banner-slide')];
+        const bannerDots = [...document.querySelectorAll('.banner-dot')];
+        let currentBanner = 0;
+
+        function showBanner(index) {
+            currentBanner = (index + bannerSlides.length) % bannerSlides.length;
+            bannerSlides.forEach((slide, i) => {
+                slide.hidden = i !== currentBanner;
+                bannerDots[i].classList.toggle('active', i === currentBanner);
+            });
+        }
+
+        document.querySelector('.banner-previous').addEventListener('click', () => {
+            showBanner(currentBanner - 1);
+        });
+        document.querySelector('.banner-next').addEventListener('click', () => {
+            showBanner(currentBanner + 1);
+        });
+        bannerDots.forEach((dot, i) => {
+            dot.addEventListener('click', () => showBanner(i));
+        });
+        setInterval(() => showBanner(currentBanner + 1), 5000);
+
         const cards = [...document.querySelectorAll('.product')];
         const buttons = [...document.querySelectorAll('.filter')];
         const search = document.getElementById('product-search');

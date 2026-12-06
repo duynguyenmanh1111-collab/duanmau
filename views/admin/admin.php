@@ -393,6 +393,19 @@ foreach ($products as $product) {
             height: 40px;
             border-radius: 4px;
             object-fit: cover;
+            transition: 0.2s;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+
+        tbody tr:hover td img {
+            transform: scale(1.08);
         }
 
         .row-actions {

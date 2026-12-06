@@ -1,5 +1,8 @@
 <?php
-$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+function escapeHtml($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -7,7 +10,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $escape($title) ?> | MạnhDuy Fashion</title>
+    <title><?= escapeHtml($title) ?> | MạnhDuy Fashion</title>
     <style>
         * {
             box-sizing: border-box;
@@ -157,7 +160,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
         <h1>Giỏ hàng của bạn</h1>
         <p class="muted">Giỏ hàng được lưu theo tài khoản. Chức năng thanh toán chưa được tích hợp.</p>
         <?php if ($message !== ''): ?>
-            <p class="message" role="status"><?= $escape($message) ?></p>
+            <p class="message" role="status"><?= escapeHtml($message) ?></p>
         <?php endif; ?>
         <section class="panel">
             <?php if ($items === []): ?>
@@ -178,14 +181,14 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                             <tr>
                                 <td>
                                     <a href="index.php?act=product&amp;id=<?= (int) $item['product_id'] ?>">
-                                        <?= $escape($item['name']) ?>
+                                        <?= escapeHtml($item['name']) ?>
                                     </a>
                                     <div class="muted">Còn <?= (int) $item['stock'] ?> sản phẩm</div>
                                 </td>
                                 <td><?= number_format((float) $item['price'], 0, ',', '.') ?> ₫</td>
                                 <td>
                                     <form class="inline-form" method="post" action="index.php?act=cart-update">
-                                        <input type="hidden" name="csrf_token" value="<?= $escape(csrfToken()) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= escapeHtml(csrfToken()) ?>">
                                         <input type="hidden" name="product_id" value="<?= (int) $item['product_id'] ?>">
                                         <input type="number" name="quantity" min="1" max="<?= (int) $item['stock'] ?>"
                                             value="<?= (int) $item['cart_quantity'] ?>" required>
@@ -196,7 +199,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                                 </td>
                                 <td>
                                     <form method="post" action="index.php?act=cart-remove">
-                                        <input type="hidden" name="csrf_token" value="<?= $escape(csrfToken()) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= escapeHtml(csrfToken()) ?>">
                                         <input type="hidden" name="product_id" value="<?= (int) $item['product_id'] ?>">
                                         <button class="button danger" type="submit">Xóa</button>
                                     </form>

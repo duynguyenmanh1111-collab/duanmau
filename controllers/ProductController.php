@@ -46,16 +46,18 @@ class ProductController
 
     public function addToCart(): void
     {
-        if (!$this->requireSignedIn()) {
-            return;
+        if (!isset($_SESSION['user']['id'])) {
+            $_SESSION['store_message'] = 'Vui lòng đăng nhập để sử dụng giỏ hàng.';
+            header('Location: index.php?act=login');
+            exit;
         }
-        if (!$this->requirePostAndCsrf()) {
+        if (!$this->checkCartPost()) {
             return;
         }
 
-        $productId = $this->postInt('product_id');
-        $quantity = $this->postInt('quantity');
-        if ($productId === false || $productId < 1 || $quantity === false || $quantity < 1) {
+        $productId = (int) ($_POST['product_id'] ?? 0);
+        $quantity = (int) ($_POST['quantity'] ?? 0);
+        if ($productId < 1 || $quantity < 1) {
             http_response_code(400);
             echo 'Thông tin sản phẩm hoặc số lượng không hợp lệ.';
             return;
@@ -74,17 +76,19 @@ class ProductController
 
     public function cart(): void
     {
-        if (!$this->requireSignedIn()) {
-            return;
+        if (!isset($_SESSION['user']['id'])) {
+            $_SESSION['store_message'] = 'Vui lòng đăng nhập để sử dụng giỏ hàng.';
+            header('Location: index.php?act=login');
+            exit;
         }
 
-        $userId = (int) $this->currentUserId();
+        $userId = (int) $_SESSION['user']['id'];
         $items = $this->modelProduct->getCartItems($userId);
         $cartCount = $this->modelProduct->getCartCount($userId);
-        $total = array_sum(array_map(
-            static fn(array $item): float => (float) $item['price'] * (int) $item['cart_quantity'],
-            $items
-        ));
+        $total = 0;
+        foreach ($items as $item) {
+            $total += (float) $item['price'] * (int) $item['cart_quantity'];
+        }
         $title = 'Giỏ hàng';
         $message = (string) ($_SESSION['store_message'] ?? '');
         unset($_SESSION['store_message']);
@@ -93,16 +97,18 @@ class ProductController
 
     public function updateCart(): void
     {
-        if (!$this->requireSignedIn()) {
-            return;
+        if (!isset($_SESSION['user']['id'])) {
+            $_SESSION['store_message'] = 'Vui lòng đăng nhập để sử dụng giỏ hàng.';
+            header('Location: index.php?act=login');
+            exit;
         }
-        if (!$this->requirePostAndCsrf()) {
+        if (!$this->checkCartPost()) {
             return;
         }
 
-        $productId = $this->postInt('product_id');
-        $quantity = $this->postInt('quantity');
-        if ($productId === false || $productId < 1 || $quantity === false || $quantity < 1) {
+        $productId = (int) ($_POST['product_id'] ?? 0);
+        $quantity = (int) ($_POST['quantity'] ?? 0);
+        if ($productId < 1 || $quantity < 1) {
             http_response_code(400);
             echo 'Thông tin sản phẩm hoặc số lượng không hợp lệ.';
             return;
@@ -118,15 +124,17 @@ class ProductController
 
     public function removeFromCart(): void
     {
-        if (!$this->requireSignedIn()) {
-            return;
+        if (!isset($_SESSION['user']['id'])) {
+            $_SESSION['store_message'] = 'Vui lòng đăng nhập để sử dụng giỏ hàng.';
+            header('Location: index.php?act=login');
+            exit;
         }
-        if (!$this->requirePostAndCsrf()) {
+        if (!$this->checkCartPost()) {
             return;
         }
 
-        $productId = $this->postInt('product_id');
-        if ($productId === false || $productId < 1) {
+        $productId = (int) ($_POST['product_id'] ?? 0);
+        if ($productId < 1) {
             http_response_code(400);
             echo 'Mã sản phẩm không hợp lệ.';
             return;
@@ -201,6 +209,21 @@ class ProductController
             return false;
         }
 
+        return true;
+    }
+
+    private function checkCartPost()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo 'Phương thức không được hỗ trợ.';
+            return false;
+        }
+        if (!isValidCsrfToken($_POST['csrf_token'] ?? null)) {
+            http_response_code(400);
+            echo 'Phiên làm việc không hợp lệ.';
+            return false;
+        }
         return true;
     }
 

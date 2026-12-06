@@ -320,8 +320,10 @@ class AdminController
             $this->uploadError = 'Không thể tải ảnh lên. Vui lòng thử lại.';
             return null;
         }
-        if (!isset($file['tmp_name'], $file['size']) || !is_string($file['tmp_name'])
-            || !is_uploaded_file($file['tmp_name'])) {
+        if (
+            !isset($file['tmp_name'], $file['size']) || !is_string($file['tmp_name'])
+            || !is_uploaded_file($file['tmp_name'])
+        ) {
             $this->uploadError = 'Tệp ảnh tải lên không hợp lệ.';
             return null;
         }
